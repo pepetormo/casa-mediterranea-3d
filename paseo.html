@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Recorre las dos plantas amuebladas y abre los renders de cada estancia.">
+  <title>Casa mediterránea · Recorrido 3D</title>
+  <link rel="stylesheet" href="estudio-7040f83fbb95.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <div class="brand"><span class="house" aria-hidden="true"></span><span>Casa mediterránea</span></div>
+      <span class="masthead-note">Paseo 3D</span>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="intro" aria-labelledby="page-title">
+      <h1 id="page-title">La casa, estancia a estancia</h1>
+      <p class="subtitle">Pasea por las dos plantas o abre el render de cada estancia.</p>
+    </section>
+
+    <section class="viewer" id="explorador" aria-label="Visor tridimensional de la casa">
+      <header class="viewer-bar">
+        <div class="segmented floor-picker" role="group" aria-label="Elegir planta">
+          <button type="button" class="mode active" data-floor="baja" aria-pressed="true">Planta baja</button>
+          <button type="button" class="mode" data-floor="primera" aria-pressed="false">Planta primera</button>
+        </div>
+        <div class="segmented view-picker" role="group" aria-label="Tipo de vista">
+          <button type="button" class="mode active" data-mode="overview" aria-pressed="true">Vista general</button>
+          <button type="button" class="mode" data-mode="walk" aria-pressed="false">Paseo 3D</button>
+        </div>
+        <div class="viewer-actions">
+          <button type="button" class="plain" id="toggle-render" aria-pressed="false" hidden>Ver render</button>
+          <button type="button" class="plain furniture-control" id="toggle-curtain" aria-pressed="false" hidden>Cerrar cortina</button>
+          <button type="button" class="plain furniture-control" id="toggle-pantry" aria-pressed="false" hidden>Abrir despensa</button>
+          <button type="button" class="plain furniture-control" id="toggle-table" aria-pressed="false" hidden>Abrir mesa para 10</button>
+          <button type="button" class="plain" id="reset" hidden>Centrar vista</button>
+          <button type="button" class="plain" id="fullscreen" hidden>Pantalla completa</button>
+        </div>
+      </header>
+
+      <div class="screen photo-mode" id="screen">
+        <img id="fallback-image" class="scene-image" src="interior-maqueta-muros-visita.webp"
+             alt="Vista general de la planta baja" width="900" height="600" fetchpriority="high">
+        <div id="canvas-host" class="canvas-host" hidden></div>
+
+        <div class="location" aria-live="polite" aria-atomic="true">
+          <span class="floor-location" id="floor-location">Planta baja</span>
+          <span id="location">Vista general</span>
+        </div>
+        <span class="map-label entry-marker" id="entry-marker" hidden>Entrada</span>
+        <span class="map-label walker-marker" id="walker-marker" hidden>Estás aquí</span>
+        <div class="travel-status" id="viewer-status" role="status">Abriendo la casa…</div>
+        <div class="floor-steps" id="floor-steps" role="group" aria-label="Pasos dentro de la casa" hidden></div>
+
+        <div class="tour-controls" id="tour-controls" role="group" aria-label="Avanzar y retroceder por el paseo" hidden>
+          <button type="button" class="tour-arrow" id="previous-stop" aria-keyshortcuts="ArrowLeft ArrowDown" disabled>
+            <span aria-hidden="true">←</span> Retroceder
+          </button>
+          <button type="button" class="tour-arrow" id="next-stop" aria-keyshortcuts="ArrowRight ArrowUp">
+            Avanzar <span aria-hidden="true">→</span>
+          </button>
+        </div>
+        <div class="zoom camera-buttons" id="zoom" role="group" aria-label="Zoom" hidden>
+          <button type="button" class="camera-control" data-zoom="in" aria-label="Acercar">+</button>
+          <button type="button" class="camera-control" data-zoom="out" aria-label="Alejar">−</button>
+        </div>
+      </div>
+
+      <footer class="viewer-footer">
+        <div class="door-controls" id="door-controls" role="group" aria-label="Puertas del paseo" hidden>
+          <button type="button" class="plain furniture-control" data-door="pasillo" aria-pressed="false">Abrir puerta del pasillo</button>
+          <button type="button" class="plain furniture-control" data-door="patio" aria-pressed="true">Cerrar puerta del patio</button>
+          <button type="button" class="plain furniture-control" data-door="olivera" aria-pressed="false">Abrir corredera de la olivera</button>
+          <button type="button" class="plain furniture-control" data-door="dormitorio" aria-pressed="true">Cerrar corredera del dormitorio</button>
+          <button type="button" class="plain furniture-control" data-door="distribuidor-alto" aria-pressed="true">Cerrar puerta del pasillo de los dormitorios</button>
+        </div>
+        <div class="door-controls" id="stair-screen-controls" role="group" aria-label="Posición de la cristalera de la escalera" hidden>
+          <button type="button" class="plain furniture-control" data-screen="cerrada" aria-pressed="true">Cerrar cristalera</button>
+          <button type="button" class="plain furniture-control" data-screen="perchero" aria-pressed="false">Paso al perchero</button>
+          <button type="button" class="plain furniture-control" data-screen="recogida" aria-pressed="false">Recoger paneles</button>
+        </div>
+        <p class="door-message" id="door-message" role="status" hidden></p>
+        <select id="room-picker" aria-label="Ir a una estancia">
+          <option value="">Ir a una estancia</option>
+        </select>
+        <nav class="places" aria-label="Ir directamente a una estancia">
+          <button type="button" class="place" data-place="entrada">Entrada</button>
+          <button type="button" class="place" data-place="salon">Salón</button>
+          <button type="button" class="place" data-place="estanteria">Mueble del salón</button>
+          <button type="button" class="place" data-place="puerta-pasillo">Puerta del pasillo</button>
+          <button type="button" class="place" data-place="arranque">Cristalera de la escalera</button>
+          <button type="button" class="place" data-place="escalera">Perchero abierto</button>
+          <button type="button" class="place" data-place="barandilla">Barandilla de hierro</button>
+          <button type="button" class="place" data-place="bicis">Bicis bajo la escalera</button>
+          <button type="button" class="place" data-place="distribuidor">Distribuidor</button>
+          <button type="button" class="place" data-place="acceso-dormitorio">Corredera del dormitorio</button>
+          <button type="button" class="place" data-place="dormitorio">Dormitorio</button>
+          <button type="button" class="place" data-place="olivera">Patio de la olivera</button>
+          <button type="button" class="place" data-place="acceso-bano">Acceso al baño</button>
+          <button type="button" class="place" data-place="bano">Baño</button>
+          <button type="button" class="place" data-place="comedor">Comedor y ventanal</button>
+          <button type="button" class="place" data-place="salida-olivera">Salida al patio de la olivera</button>
+          <button type="button" class="place" data-place="tele-chaflan">Tele de la cocina</button>
+          <button type="button" class="place" data-place="cocina">Cocina</button>
+          <button type="button" class="place" data-place="fregadero">Fregadero y lavavajillas</button>
+          <button type="button" class="place" data-place="despensa">Despensa</button>
+          <button type="button" class="place" data-place="salida-patio">Nueva puerta al patio</button>
+          <button type="button" class="place" data-place="patio">Patio de la cocina</button>
+          <button type="button" class="place" data-place="paellero">Paellero</button>
+          <button type="button" class="place" data-place="lavanderia">Lavandería y cortina</button>
+          <button type="button" class="place" data-place="pila-patio">Pila exterior</button>
+          <button type="button" class="place" data-place="llegada" hidden>Llegada a planta primera</button>
+          <button type="button" class="place" data-place="pasillo-alto" hidden>Distribuidor de arriba</button>
+          <button type="button" class="place" data-place="salon-alto" hidden>Salón a la calle</button>
+          <button type="button" class="place" data-place="sofa-alto" hidden>Desde el sofá</button>
+          <button type="button" class="place" data-place="armario-alto" hidden>Armario del salón</button>
+          <button type="button" class="place" data-place="puerta-distribuidor-alto" hidden>Puerta del pasillo de los dormitorios</button>
+          <button type="button" class="place" data-place="dormitorio-d4" hidden>Dormitorio junto a la escalera</button>
+          <button type="button" class="place" data-place="dormitorio-unido" hidden>Dormitorio de los dos patios</button>
+          <button type="button" class="place" data-place="cabecero-alto" hidden>Tocador del dormitorio</button>
+          <button type="button" class="place" data-place="estudio-patios" hidden>Rincón de estudio del dormitorio</button>
+          <button type="button" class="place" data-place="vestidor-alto" hidden>Vestidor del dormitorio</button>
+          <button type="button" class="place" data-place="acceso-bano-alto" hidden>Entrada al baño de arriba</button>
+          <button type="button" class="place" data-place="bano-alto" hidden>Baño de arriba</button>
+        </nav>
+        <p id="camera-tip">Arrastra para girar y pellizca para cambiar el zoom.</p>
+        <p id="map-key" class="map-key">En negro, los muros de carga indicados tras la visita. En gris, los contornos de referencia.</p>
+      </footer>
+    </section>
+
+    <section class="room-design" id="room-design" aria-labelledby="room-heading">
+      <div><h2 id="room-heading">Planta baja</h2><p id="room-description"></p></div>
+      <ul class="room-materials" id="room-materials" aria-label="Acabados de la estancia"></ul>
+    </section>
+
+    <details class="measurements" id="medidas">
+      <summary>Medidas revisadas</summary>
+      <div class="measurements-content">
+        <p>Superficies y cotas de referencia de las hojas 2 y 4 del plano de propuesta.</p>
+        <div class="measurements-table">
+          <table>
+            <thead><tr><th scope="col">Zona</th><th scope="col">Referencia del PDF</th><th scope="col">Comprobación</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Cocina-comedor</th><td>19,49 m² rotulados y 4,88 m en el frente principal.</td><td>Mesa de 1,10 × 0,70 m con cuatro sillas. La mesa se desplaza para dejar unos 87 cm de paso junto al extremo derecho hacia la olivera.</td></tr>
+              <tr><th scope="row">Ventana y corredera</th><td>Propuesta de ampliación de los dos vanos.</td><td>Ventana de 2,20 × 1,33 m sobre la bancada. Corredera al patio de la olivera de 1,89 × 2,30 m, con unos 88 cm libres al abrir.</td></tr>
+              <tr><th scope="row">Acceso al baño y despensa</th><td>Muros de carga indicados tras la visita.</td><td>El muro de la despensa llega al distribuidor. El paso al baño mide unos 88 cm en el modelo.</td></tr>
+              <tr><th scope="row">Baño de abajo</th><td>Galería de 2,44 × 1,43 m y patinejo de 0,91 × 1,38 m.</td><td>Contorno de 4,90 m² con la unión de ambas piezas y puerta corredera.</td></tr>
+              <tr><th scope="row">Dormitorio ampliado</th><td>8,33 m² de dormitorio y 4,26 m² del baño en el plano.</td><td>11,94 m² en la propuesta. La corredera doble deja un hueco de paso modelado de 1,36 × 2,30 m.</td></tr>
+              <tr><th scope="row">Patio exterior</th><td>Patio 2, 9,51 m². Lados de 3,92, 2,49, 3,31 y 2,92 m.</td><td>El modelo usa las cuatro cotas y reproduce 9,53 m². Lavandería y paellero de obra junto a la zona de paso.</td></tr>
+              <tr><th scope="row">Salón de arriba</th><td>23,53 m² rotulados en la estancia que da a la calle.</td><td>23,45 m² en el modelo, con sofá, butaca junto al mirador y mueble de TV.</td></tr>
+              <tr><th scope="row">Dormitorio junto al baño</th><td>El trazado de referencia del proyecto incluye un retranqueo junto al escritorio.</td><td>16,31 m² en el modelo, con el retranqueo recuperado y el baño alineado con la pared del cabecero.</td></tr>
+              <tr><th scope="row">Baño de arriba</th><td>Puerta adelantada hacia el distribuidor.</td><td>Unos 4,2 m² en el modelo, con ducha de 140 × 80 cm, inodoro y un lavabo de un seno de 75 × 43 cm.</td></tr>
+              <tr><th scope="row">Escalera</th><td>Caja superior de 2,17 × 4,44 m.</td><td>Se representan 16 contrahuellas iguales con un desnivel provisional de 2,82 m entre pavimentos.</td></tr>
+              <tr><th scope="row">Cristalera de la escalera</th><td>Propuesta de cierre continuo de pared a pared.</td><td>Frente de 2,14 m en el modelo, con cinco hojas abatibles y un paño fijo encima hasta el techo.</td></tr>
+              <tr><th scope="row">Alturas interiores</th><td>Alturas de referencia del modelo.</td><td>Aproximadamente 2,69 m en planta baja y 2,58 m en primera. Cotas a comprobar en la vivienda.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="measurements-source">TP prop 02.pdf, hojas 2 y 4. La unión de dormitorios se representa como propuesta. Confirma la función del tabique en la casa antes de retirarlo.</p>
+      </div>
+    </details>
+  </main>
+  <script defer src="estudio-c5cfd8c8afbf.js"></script>
+</body>
+</html>
